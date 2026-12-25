@@ -18,9 +18,10 @@ function* fence(L, pts, seed, high = .62) {
   }
 }
 // a tree: a leaning trunk, and leaves in a few round heaps
+// at: the place on the ground whose turn to be painted it shares, so that a tree near the edge is all there or not there at all
 function* tree(L, x, z, h, w, cols, seed, o = {}) {
-  const r = rng(seed), y = L.groundY(x, z), lean = o.lean || .12; for (let k = 0; k < 4; k++) { const t = k / 4; yield* L.rock({ seed: seed + k, c: [x + lean * t * h, y + h * (t + .10), z + .05 * Math.sin(k * 2)], s: [.17 * (1 - t * .45) * (o.stout || 1), h * .20, .16 * (1 - t * .45) * (o.stout || 1)], ry: k, detail: 11, dens: 150, moss: .5, planes: 11, col: o.bark || hex(0x7d6a58) }); }
-  for (const [a, b, c, s] of o.heaps || [[0, .98, 0, 1], [-.72, .80, .22, .72], [.70, .86, -.10, .76], [.10, 1.32, -.12, .74], [-.30, 1.12, -.42, .66]]) { L.shrub(x + lean * h + a * w, z + c * w, w * s * .78, w * s * .66, cols, Math.floor(560 * s * w * w), { dark: o.dark || hex(0x3c5a2f), leaf: 1.35 * (.75 + .35 * w), y: y + h * b, whole: 1 }); yield; }
+  const r = rng(seed), y = L.groundY(x, z), lean = o.lean || .12; for (let k = 0; k < 4; k++) { const t = k / 4; yield* L.rock({ seed: seed + k, c: [x + lean * t * h, y + h * (t + .10), z + .05 * Math.sin(k * 2)], s: [.17 * (1 - t * .45) * (o.stout || 1), h * .20, .16 * (1 - t * .45) * (o.stout || 1)], ry: k, detail: 11, dens: 150, moss: .5, tree: 1, at: o.at, planes: 11, col: o.bark || hex(0x7d6a58) }); }
+  for (const [a, b, c, s] of o.heaps || [[0, .98, 0, 1], [-.72, .80, .22, .72], [.70, .86, -.10, .76], [.10, 1.32, -.12, .74], [-.30, 1.12, -.42, .66]]) { L.shrub(x + lean * h + a * w, z + c * w, w * s * .78, w * s * .66, cols, Math.floor(560 * s * w * w), { at: o.at, dark: o.dark || hex(0x3c5a2f), leaf: 1.35 * (.75 + .35 * w), y: y + h * b, whole: 1 }); yield; }
 }
 // water that belongs to a stream: deep near the middle, "minus a bit" on the banks
 const streamWet = near => (x, z, y) => { const { q, d } = near(x, z); return (q.y - y) * smooth(q.w * 1.6, q.w * 1.2, d) - 0.2 * smooth(q.w * 1.2, q.w * 1.6, d); };
@@ -64,7 +65,7 @@ function* meadow() {
   yield* fence(L, [[-1.95, -2.08], [-.75, -2.22], [.50, -2.22], [1.75, -2.08], [2.90, -1.72]], 500);
   for (let i = 0, made = 0; i < 500 && made < 40; i++) { const a = r() * 6.283, d = 2.4 + r() * 4.4, x = Math.cos(a) * d, z = Math.sin(a) * d, w = wetAt(x, z), n = near(x, z); if (!room(x, z, 2.9, 1.9) || (n.d - n.q.w > .6 && r() < .85)) continue; const s = .07 + .16 * r() * r(); yield* L.rock({ seed: 300 + i, c: [x, groundY(x, z) + s * .15, z], s: [s * 1.2, s * .75, s], ry: r() * 6, detail: 5, dens: 90, wet: w > .08 ? 1 : 0, moss: .4, planes: 9 }); made++; }
   for (let i = 0, made = 0; i < 900 && made < 120; i++) { const q = stream.q[Math.floor(260 * r())], o = (r() < .5 ? -1 : 1) * q.w * (.35 + .7 * r()), x = q.x - q.tz * o, z = q.z + q.tx * o; if (Math.hypot(x, z) > 7) continue; const s = .045 + .08 * r(); yield* L.rock({ seed: 900 + i, c: [x, groundY(x, z) + s * .2, z], s: [s * 1.35, s * .65, s], ry: r() * 6, detail: 2, dens: 0, moss: 0, planes: 8, col: pick(r, [hex(0x9c7a4c), hex(0x8b8a62), hex(0xa88d66), hex(0x7b7a6a)]) }); made++; }
-  yield* tree(L, -3.55, -1.25, 1.95, 1.05, [hex(0xf6dcd6), hex(0xf0bfc0), hex(0xfaf0e6), hex(0xe7a3aa), hex(0x9fb25a)], 610, { dark: hex(0xa8707a), lean: .08 });
+  yield* tree(L, -5.55, -2.25, 1.95, 1.0, [hex(0xf6dcd6), hex(0xf0bfc0), hex(0xfaf0e6), hex(0xe7a3aa), hex(0x9fb25a)], 610, { dark: hex(0xa8707a), lean: .08, at: [-3.9, -1.7] }); // over the brook, well clear of the tail
   L.finishRocks(); yield;
 
   const GRASS = [hex(0x9db04a), hex(0x7f9a40), hex(0xb2b654), hex(0x6a8a3c), hex(0x8fa648), hex(0xa7a258), hex(0x5d7a38)], BED = [hex(0x7a6a44), hex(0x978256), hex(0x5f5a3e), hex(0x8f6d42)];
@@ -251,7 +252,7 @@ function* shore() {
 // small: on the first page, how far it is painted and how much of its far view it keeps
 export const PLACES = {
   meadow: {
-    build: meadow, horse: 'pony', small: [4.0, 3.85], far: 3, air: .26, look: { y: 0, zoom: 1, el: .17 }, voice: [.5, -3.4], sun: [.34, .80, .58], paper: [[.806, .776, .694], [.978, .946, .876]],
+    build: meadow, horse: 'pony', small: [4.0, 3.85], reach: 6.5, far: 3, air: .26, look: { y: 0, zoom: 1, el: .17 }, voice: [.5, -3.4], sun: [.34, .80, .58], paper: [[.806, .776, .694], [.978, .946, .876]],
     light: [1.24, 1.13, .92], glow: [.045, .032, 0], shade: [[.30, .31, .43], [.47, .53, .68]], water: [[.030, .205, .225], [.085, .375, .350], [.40, .68, .62]],
     petals: [0xf6e7d2, 0xf3c3c0, 0xf6d98a, 0xfaf0ea],
   },

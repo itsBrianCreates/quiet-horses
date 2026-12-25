@@ -229,7 +229,7 @@ function flyStep(t, dt) {
 }
 // how each part of the work is going; there is no need to do any of it
 function wanted() {
-  const q = game.sum, d = stage.did; if (!d.soap || !d.water && d.soap < 5 && q.soap < .32) return 'soap'; if (!d.water || q.soap > .07) return 'water'; if (!d.brush || d.brush < 4 && q.sleek < .4) return 'brush'; if (q.mud > .16) return 'soap'; if (q.hair < .5) return 'comb'; if (q.wet > (d.towel ? .22 : .06)) return 'towel';
+  const q = game.sum, d = stage.did; if (!d.soap || !d.water && d.soap < 5 && q.soap < .32) return 'soap'; if (!d.water && !d.brush || q.soap > .07) return 'water'; if (!d.brush || d.brush < 4 && q.sleek < .4) return 'brush'; if (q.mud > .16) return 'soap'; if (!d.comb || q.hair < .5) return 'comb'; if (q.wet > (d.towel ? .22 : .06)) return 'towel';
   if (!horse.charms.list.length) return 'decorate'; if (!stage.pad) return 'pad'; if (!stage.saddle) return 'saddle'; return 'done';
 }
 const buttonOf = k => k === 'done' ? $('done') : tray.querySelector(`[data-k="${TOOLS.some(t => t.id === k) && stage.pick.tab === 'wash' ? 'p-' + k : 't-' + (TOOLS.some(t => t.id === k) ? 'wash' : k)}"]`);
@@ -292,7 +292,7 @@ function rideStep(t, dt) {
 // beside the horse, or up in the saddle, or on the way from one to the other
 function rideCamera(dt) {
   const g = game.ride, h = horse, m = middle(stage), e = 1 - Math.exp(-dt * 4); if (!ptr.size) { orbit.az += orbit.vAz * dt; orbit.el = clamp(orbit.el + orbit.vEl * dt, .04, .80); orbit.vAz *= Math.exp(-dt * 2.6); orbit.vEl *= Math.exp(-dt * 5); orbit.idle += dt; if (orbit.idle > 3) { const k = 1 - Math.exp(-dt * .7); g.ly *= 1 - k; g.lp *= 1 - k; } }
-  orbit.at.set(m.x, lerp(orbit.at.y, m.y, e), m.z); orbit.zoom += (orbit.zoomT - orbit.zoom) * Math.min(1, dt * 6); orbit.lift = 0; cam.fov = 25; placeCamera(); U.uClear.value.set(m.x, m.y, m.z, 1 - smooth(0, .4, g.seat)); if (g.seat < .002) return;
+  orbit.at.set(m.x, lerp(orbit.at.y, m.y, e), m.z); orbit.zoom += (orbit.zoomT - orbit.zoom) * Math.min(1, dt * 6); orbit.lift = 0; cam.fov = 25; placeCamera(); U.uClear.value.set(m.x, m.y, m.z, 1 - smooth(0, .4, g.seat)); U.uBroad.value = 1; if (g.seat < .002) return;
   h.eye ??= h.tack.M.on(-.16, 0, 0).y + 1.02; const k = smooth(0, 1, g.seat), bob = calm ? 0 : Math.sin(h.stride * 12.566 + .6) * .018 * h.speed, yaw = h.yaw + g.ly + clamp((h.turning || 0) * .5, -.3, .3), p = -.21 + h.pitch * .6 + g.lp; seatPos.set(h.pos.x - g.fx * .16 * h.size, h.pos.y + (h.eye + bob) * h.size, h.pos.z - g.fz * .16 * h.size);
   camM.lookAt(seatPos, cv.set(seatPos.x + Math.cos(yaw) * Math.cos(p), seatPos.y + Math.sin(p), seatPos.z - Math.sin(yaw) * Math.cos(p)), UPV); seatQ.setFromRotationMatrix(camM); cam.position.lerp(seatPos, k); cam.quaternion.slerp(seatQ, k); cam.fov = lerp(25, cam.aspect < .8 ? 64 : 50, k); cam.near = lerp(cam.near, .3, k); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
@@ -452,6 +452,7 @@ function turn(t, dt) {
 function step(dt) {
   const t = U.uTime.value += dt;
   for (let i = later.length - 1; i >= 0; i--) if (t >= later[i].t) later.splice(i, 1)[0].f();
+  if (game.phase !== 'ride') { const c = U.uClear.value, on = game.phase !== 'home' && game.phase !== 'close'; c.set(0, 2.5, 0, on ? Math.min(1, c.w + dt * .8) : Math.max(0, c.w - dt * .8)); U.uBroad.value = 1.5; } // spin round to the tail, and the tree by the stall steps aside
   if (game.phase === 'home') { homeStep(t, dt); flyStep(t, dt); return; }
   const s = stage, full = place.reach || REACH;
   if (game.phase === 'intro') { const a = t - game.t0; s.reveal = full * smooth(.3, 4.0, a); s.wash = smooth(.8, 4.4, a); blendPaper(smooth(0, 1.6, a)); if (a > 3.6 && !game.ready) arrive(); if (a > 4.4) settled(); }

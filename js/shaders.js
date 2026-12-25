@@ -16,7 +16,8 @@ export const U = {
   uReveal: { value: 0 },      // how far the painted world reaches from the horse
   uRagged: { value: 1 },      // how ragged its edge is
   uGlow: { value: 0 },        // the warm light at the end
-  uClear: { value: new THREE.Vector4(0, 0, 0, 0) }, // on a ride, leaves thin out between the eye and this place
+  uClear: { value: new THREE.Vector4(0, 0, 0, 0) }, // leaves thin out between the eye and this place, so that a tree never hides the horse
+  uBroad: { value: 1 },       // and how far around it: more for a horse that is being washed, tail and all
   uAir: { value: 0 },         // how much mist hangs between the horse and what stands behind it
   uHoof: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -99, 0, 0)) }, // where its hooves are, and how firmly they stand
   uMid: { value: new THREE.Vector2(0, 0) }, // the middle of what is painted
@@ -29,7 +30,7 @@ export const U = {
 export const COMMON = /* glsl */`
 precision highp float; precision highp int;
 uniform float uTime, uWind, uReveal, uRagged, uGlow;
-uniform float uAir; uniform vec4 uClear; uniform vec2 uRes, uMid; uniform vec3 uSun, uPapA, uPapB, uLitM, uLitA, uDkA, uDkB, uWatA, uWatB, uWatL;
+uniform float uAir, uBroad; uniform vec4 uClear; uniform vec2 uRes, uMid; uniform vec3 uSun, uPapA, uPapB, uLitM, uLitA, uDkA, uDkB, uWatA, uWatB, uWatL;
 uniform highp sampler2D uShadow; uniform sampler2D uNoise, uBrush; uniform mat4 uShadowMat;
 
 vec3 paperCol(vec2 uv){
@@ -65,7 +66,7 @@ vec3 air(vec3 c, vec3 w){
   vec2 v=normalize(uMid-cameraPosition.xz); float k=uAir*smoothstep(.75,3.6,dot(w.xz-uMid,v));
   return mix(c, mix(uPapA,uPapB,.66)*vec3(.955,.965,.985), k);
 }
-float clearAt(vec3 p){ if(uClear.w<=0.) return 0.; vec3 d=uClear.xyz-cameraPosition, e=p-cameraPosition; float k=dot(e,d)/dot(d,d); return uClear.w*smoothstep(.975,.90,k)*smoothstep(2.9,1.7,length(e-d*k)); } // is this between the eye and the horse?
+float clearAt(vec3 p){ if(uClear.w<=0.) return 0.; vec3 d=uClear.xyz-cameraPosition, e=p-cameraPosition; float k=dot(e,d)/dot(d,d); return uClear.w*smoothstep(.975,.90,k)*smoothstep(2.9,1.7,length(e-d*k)/uBroad); } // is this between the eye and the horse?
 vec3 out_(vec3 p, float k){ p.xz=uMid+(p.xz-uMid)*k; return p; } // things that stand up are painted a little later than the ground under them
 // paint lies on the paper in ragged strokes that run around the horse
 float maskAt(vec3 p){

@@ -128,7 +128,7 @@ export class Land {
 
   *rock(o) {
     const r = rng(o.seed), form = rockForm(r, o.planes || 13, o.flat, o), T = this.tint, Y = this.y, groundY = (x, z) => this.groundY(x, z);
-    const cs = Math.cos(o.ry || 0), sn = Math.sin(o.ry || 0), [sx, sy, sz] = o.s, [cx, cy, cz] = o.c;
+    const cs = Math.cos(o.ry || 0), sn = Math.sin(o.ry || 0), [sx, sy, sz] = o.s, [cx, cy, cz] = o.c, [mx, mz] = o.at || [cx, cz]; // at: painted when this place is
     const P = (d) => { const l = Math.hypot(d.x, d.y, d.z), x = d.x / l, y = d.y / l, z = d.z / l, k = form(x, y, z); const X = x * k * sx, Z = z * k * sz; return V(cx + X * cs + Z * sn, cy + y * k * sy, cz - X * sn + Z * cs); };
     const surf = d => {
       const t = Math.abs(d.y) < 0.9 ? V(0, 1, 0) : V(1, 0, 0), a = V().crossVectors(d, t).normalize(), b = V().crossVectors(d, a), e = 0.035;
@@ -150,9 +150,9 @@ export class Land {
     };
     yield* shell(o.detail || 10, d => {
       const { p, n } = surf(d), h = p.y - groundY(p.x, p.z), i = Y.p.length / 3, c = damp(hue(p), p);
-      Y.p.push(p.x, p.y, p.z); Y.n.push(n.x, n.y, n.z); Y.c.push(...c); Y.a.push(smooth(0.16, -0.03, h) * (o.wet ? 0.3 : 1), o.crack || 0, (o.moss ?? 0.8) * (o.tree ? -1 : 1)); Y.m.push(cx, cz, h); return { i, h };
+      Y.p.push(p.x, p.y, p.z); Y.n.push(n.x, n.y, n.z); Y.c.push(...c); Y.a.push(smooth(0.16, -0.03, h) * (o.wet ? 0.3 : 1), o.crack || 0, (o.moss ?? 0.8) * (o.tree ? -1 : 1)); Y.m.push(mx, mz, h); return { i, h };
     }, Y.i);
-    yield* shell(Math.max(2, Math.round((o.detail || 10) * .42)), d => { const p = P(d), h = p.y - groundY(p.x, p.z), i = Y.sp.length / 3; Y.sp.push(p.x, p.y, p.z); Y.sm.push(cx, cz, h); return { i, h }; }, Y.si);
+    yield* shell(Math.max(2, Math.round((o.detail || 10) * .42)), d => { const p = P(d), h = p.y - groundY(p.x, p.z), i = Y.sp.length / 3; Y.sp.push(p.x, p.y, p.z); Y.sm.push(mx, mz, h); return { i, h }; }, Y.si);
     this.rocks.push({ o, form, cs, sn });
     // strokes follow the planes of the stone
     const area = (sx * sz + sx * sy + sy * sz) * 2.6, count = Math.floor(area * (o.dens || 60));
@@ -167,7 +167,7 @@ export class Land {
       else if (q2 < 0.34) c = mixc(c, T.c, 0.28); else if (q2 < 0.36) c = mixc(c, T.d, 0.5);
       c = damp(c, p);
       const sc = (o.big || 1) * (0.13 + 0.20 * r()) * Math.min(1, 0.45 + 0.6 * Math.min(sx, sz));
-      this.st.add(p, n, t, sc, sc * (0.28 + 0.22 * r()), jitter(r, c, 0.11, 0.035), { brush: r() < 0.62 ? 0 : 1, seed: r(), at: [cx, cz] });
+      this.st.add(p, n, t, sc, sc * (0.28 + 0.22 * r()), jitter(r, c, 0.11, 0.035), { brush: r() < 0.62 ? 0 : 1, seed: r(), at: [mx, mz] });
       if (i % 60 === 59) yield;
     }
     yield;
