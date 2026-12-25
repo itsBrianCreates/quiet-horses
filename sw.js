@@ -1,7 +1,7 @@
 // Keeps one whole copy of the game, for opening it without a connection. With a connection everything still comes
 // from the site, so a new version is never held back. A script added to js/ has to be added here too.
 const KEPT = 'quiet-horses', THREE = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
-const FILES = ['./', ...['main', 'animal', 'audio', 'charms', 'coat', 'groom', 'horse', 'motes', 'places', 'post', 'props', 'shaders', 'tack', 'trail', 'util', 'world'].map(n => `js/${n}.js`), THREE].map(u => new URL(u, location).href);
+const FILES = ['./', ...['main', 'animal', 'audio', 'charms', 'coat', 'feed', 'groom', 'horse', 'motes', 'places', 'post', 'props', 'rider', 'shaders', 'tack', 'trail', 'util', 'world'].map(n => `js/${n}.js`), THREE].map(u => new URL(u, location).href);
 const HOME = FILES[0], away = new Set(); // away: pages that were opened from the copy, and so take everything from it
 
 // all of it or nothing, so that the copy never mixes two versions

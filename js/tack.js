@@ -23,7 +23,7 @@ export const SADDLE_COLOURS = [
 ];
 
 // ---------------------------------------------------------------- pieces of a mesh
-class Make {
+export class Make {
   constructor() { this.p = []; this.n = []; this.u = []; this.m = []; this.b = []; this.i = []; }
   // a sheet: at(u, v) is a point; ref(p) is roughly the way it should face; loop: the first and last columns meet
   sheet(nu, nv, at, mat, { ref = () => V(0, 1, 0), uv, bone = () => [0, 0, 0], loop } = {}) {
@@ -177,9 +177,9 @@ export class Tack {
   }
   // it comes down from a little above, settles, and the horse gives under it. Returns true at the moment it lands.
   step(dt) {
-    let landed = false; for (const k in this.on) {
-      const o = this.on[k], was = o.t; o.t += dt; if (o.off) { const a = smooth(0, .45, o.t); o.u.uShow.value = 1 - a; o.u.uDrop.value = k === 'bridle' ? 0 : a * .5; if (o.t > .45) o.a.visible = o.b.visible = false; continue; } if (o.id == null) continue;
-      const a = clamp(o.t / .62), y = 1 - a * a, bounce = o.t > .62 ? Math.exp(-(o.t - .62) * 7) * Math.abs(Math.sin((o.t - .62) * 13)) * .055 : 0; o.u.uDrop.value = k === 'bridle' ? 0 : a < 1 ? y * .95 : bounce; o.u.uShow.value = k === 'bridle' ? smooth(.45, 1.15, o.t) : smooth(0, .28, o.t) >= 1 ? 1 : smooth(0, .28, o.t); if (was < .62 && o.t >= .62 && k !== 'bridle') landed = k;
+    let landed = false; const all = clamp((this.h.u.uShow.value - .16) / .84); for (const k in this.on) { // all: how much of the horse itself is there; what it wears goes a little before it, and comes a little after
+      const o = this.on[k], was = o.t; o.t += dt; if (o.off) { const a = smooth(0, .45, o.t); o.u.uShow.value = (1 - a) * all; o.u.uDrop.value = k === 'bridle' ? 0 : a * .5; if (o.t > .45) o.a.visible = o.b.visible = false; continue; } if (o.id == null) continue;
+      const a = clamp(o.t / .62), y = 1 - a * a, bounce = o.t > .62 ? Math.exp(-(o.t - .62) * 7) * Math.abs(Math.sin((o.t - .62) * 13)) * .055 : 0; o.u.uDrop.value = k === 'bridle' ? 0 : a < 1 ? y * .95 : bounce; o.u.uShow.value = all * (k === 'bridle' ? smooth(.45, 1.15, o.t) : smooth(0, .28, o.t)); if (was < .62 && o.t >= .62 && k !== 'bridle') landed = k;
     } return landed;
   }
 }

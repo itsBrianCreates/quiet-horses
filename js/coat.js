@@ -68,7 +68,7 @@ attribute vec3 iP,iN,iT,iC,iBw; attribute vec4 iS; attribute float iV; varying v
 void main(){
   vec4 S=stateOf(iV); mat4 M=poseOf(iBw); float sd=iS.w, j=fract(sd*17.3), r=(1.-S.w)*(j-.5)*2.4, fine=iBw.x>2.5&&iBw.x<5.5||iBw.x>22.5?1.:0.;
   vec3 N=iN, T=iT*cos(r)+cross(iN,iT)*sin(r); T=normalize(T+N*(1.-S.w)*.22*step(.55,j)); vec3 P=(M*vec4(breathe(iP),1.)).xyz; float k=length(M[0].xyz); N=normalize(mat3(M)*N); T=normalize(mat3(M)*T);
-  vec2 sz=iS.xy*k*mix(.82,1.,S.w)*(1.-smoothstep(.12,.38,S.x)); sz*=step(sd*.9+.05,uShow*1.2); vec3 Bi=normalize(cross(N,T)); vec2 q=position.xy*sz; float cv=dot(q,q)*.9/max(sz.x,.05); vec3 w=P+T*q.x+Bi*q.y+N*(.004+sd*.010*k*.5-cv*.25);
+  vec2 sz=iS.xy*k*mix(.82,1.,S.w)*(1.-smoothstep(.12,.38,S.x)); sz*=step(sd*.9+.05,uShow*2.8-.84); vec3 Bi=normalize(cross(N,T)); vec2 q=position.xy*sz; float cv=dot(q,q)*.9/max(sz.x,.05); vec3 w=P+T*q.x+Bi*q.y+N*(.004+sd*.010*k*.5-cv*.25);
   vec4 n=vec4(j,fract(j*7.),fract(j*13.),fract(j*29.)); vec3 a=iC*mix(mix(.74,1.10,n.b),1.,S.w); a=mudOn(a,S.y,.32+n*.36); a=wetOn(a,S.z);
   vec3 Np=normalize(N+(n.xyz-.5)*mix(.55,.24,S.w)), Vv=normalize(cameraPosition-w); float sh=shadowAt(P+N*.06,.0022); vC=kind(paint(a,Np,sh),a,Np,sh); vC*=mix(1.,.82,smoothstep(-.2,-.95,N.y)); vC+=a*vec3(.26,.27,.22)*smoothstep(.1,-.9,N.y)*.5;
   vC+=(iC*.55+.22)*pow(max(dot(Np,normalize(uSun+Vv)),0.),mix(14.,40.,S.z))*(S.w*.40+S.z*.4); vUv=(position.xy+.5)*.5*.985+.0037+vec2(mod(iS.z,2.),floor(iS.z*.5))*.5; vShow=mix(.62,.16,fine);
@@ -86,7 +86,7 @@ void main(){
   float comb=smoothstep(0.,1.,S.w); mat4 M, M1; vec3 p=at(i,comb,M), q=at(i<${HP - 1}?i+1:i-1,comb,M1); vec3 T=normalize(i<${HP - 1}?q-p:p-q), N=normalize(mat3(M)*iN);
   float free=part==2?t*t*(1.6-.6*t):t*t, wn=sin(uTime*1.15+iA.w*2.6+iM.y*7.)*.6+sin(uTime*2.3+iA.w*5.+iM.y*12.)*.35; vec3 sw=part==2?uSway[1]:part==3?vec3(0.):uSway[0];
   p+=(sw+vec3(wn,0.,wn*.6)*.045*uWind*(part==3?.15:1.))*free*uSize*(part==1?.5:1.)*(1.-.5*S.z);
-  vec3 V=normalize(cameraPosition-p), side=normalize(cross(T,V)); float w=iA.y*uSize*(.42+.58*smoothstep(0.,.12,t))*pow(max(1.-t,0.),.55)*1.15*mix(1.,.66,S.z)*mix(.74,1.,comb); w*=step(fract(iA.w*7.7)*.9+.05,uShow*1.2);
+  vec3 V=normalize(cameraPosition-p), side=normalize(cross(T,V)); float w=iA.y*uSize*(.42+.58*smoothstep(0.,.12,t))*pow(max(1.-t,0.),.55)*1.15*mix(1.,.66,S.z)*mix(.74,1.,comb); w*=step(fract(iA.w*7.7)*.9+.05,uShow*3.2-1.15);
 #ifdef SHADOW
   w*=.5; // light finds its way through hair
 #endif
@@ -138,13 +138,29 @@ void main(){
   gl_FragColor=vec4(c,m==4?.22:.12);
 #endif
 }`;
+// the girl who rides it: aMat says which of her twelve colours
+const GIRL_FS = SHOWN + STATE + /* glsl */`
+uniform vec3 uCol[12]; varying vec3 vN, vW, vO; varying vec2 vU; varying float vM;
+void main(){
+  if(unseen(vO)) discard;
+#ifdef SHADOW
+  gl_FragColor=vec4(1.);
+#else
+  vec3 N=normalize(vN), V=normalize(cameraPosition-vW); if(dot(N,V)<0.) N=-N; vec3 b=abs(N); b/=b.x+b.y+b.z; vec4 n=texture2D(uNoise,vO.zy*2.1)*b.x+texture2D(uNoise,vO.xz*2.1)*b.y+texture2D(uNoise,vO.xy*2.1)*b.z; int m=int(vM+.5);
+  bool face=m<2||m==3||m==4||m==11; float sh=shadowAt(vW+N*.05,.0016), hair=m==2?sin(vO.y*150.+n.r*14.)*.5+.5:0.; vec3 a=uCol[m]*(face?.96+.08*n.a:.84+.30*n.a), Np=normalize(N+(n.rab-.5)*(face?.10:.30)), H=normalize(uSun+V); a*=1.-.22*hair;
+  vec3 c=kind(paint(a,Np,sh),a,Np,sh); if(m==0||m==1) c+=vec3(.05,.018,.01); float g=max(dot(Np,H),0.); if(m==2) c+=a*pow(g,16.)*.5*sh; if(m==8||m==9) c+=(a*.4+.14)*pow(g,20.)*.6*(.35+.65*sh); if(m==3) c=a;
+  gl_FragColor=vec4(c,face?.03:.12);
+#endif
+}`;
+export const girlMat = u => mat(WEAR_VS, GIRL_FS, { uniforms: u });
+export const girlShadowMat = u => mat(WEAR_VS, GIRL_FS, { uniforms: u, defines: { SHADOW: 1 } });
 export const wearMat = u => mat(WEAR_VS, WEAR_FS, { uniforms: u });
 export const wearShadowMat = u => mat(WEAR_VS, WEAR_FS, { uniforms: u, defines: { SHADOW: 1 } });
 
 // bows, ribbons, bells and flowers: many of each, one drawing. iX: the frame it is tied on with; iC, iD: its colours
 export const charmMat = u => mat(/* glsl */`
 uniform float uShow; attribute vec3 aCol; attribute float aSoft, aMat; attribute mat4 iX; attribute vec3 iC, iD; attribute vec4 iW; varying vec3 vN, vW, vC; varying float vM, vS; // aCol: how much of each colour; iW: how it swings, seed, size
-void main(){ vec3 p=position*iW.w; p.xz+=(iW.xy+vec2(sin(uTime*1.6+iW.z*9.),cos(uTime*1.3+iW.z*7.))*.010*uWind)*aSoft; vec4 w=iX*vec4(p,1.); vW=w.xyz; vN=normalize(mat3(iX)*normal); vM=aMat; vC=aMat>1.5?aCol:mix(iC,iD,aCol.x)*aCol.y; vS=shadowAt(vW+vN*.03,.002); gl_Position=projectionMatrix*viewMatrix*w; }`, /* glsl */`
+void main(){ float k=fract(iW.z*7.3)*.14; vec3 p=position*iW.w*smoothstep(.38+k,.52+k,uShow); p.xz+=(iW.xy+vec2(sin(uTime*1.6+iW.z*9.),cos(uTime*1.3+iW.z*7.))*.010*uWind)*aSoft; vec4 w=iX*vec4(p,1.); vW=w.xyz; vN=normalize(mat3(iX)*normal); vM=aMat; vC=aMat>1.5?aCol:mix(iC,iD,aCol.x)*aCol.y; vS=shadowAt(vW+vN*.03,.002); gl_Position=projectionMatrix*viewMatrix*w; }`, /* glsl */`
 varying vec3 vN, vW, vC; varying float vM, vS;
 void main(){
 #ifdef SHADOW

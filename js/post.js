@@ -185,7 +185,7 @@ export class Painter {
 
   // views: the scenes on the sheet, usually one, three on the first page. Each is { wear, scene, cam, water, sea, far, wash, spot, box }:
   // wear() puts on that place's light and colours, box is its part of the sheet [x, y, w, h], spot is where its far view fades out,
-  // and broad is how broad the brush is out there: below zero, the far view is laid softly over what is on the sheet already.
+  // deep: below one, the far view stands further off. broad is how broad the brush is out there: below zero, the far view is laid softly over what is on the sheet already.
   // eye is the camera that the dragonfly is seen through.
   render(views, eye, fine, glow = 0) {
     const r = this.r, { A, B, T1, T2, K, W, H } = this, bg = this.bg.u;
@@ -196,7 +196,7 @@ export class Painter {
     U.uRes.value.set(W, H); bg.uAsp.value = W / H;
     onto(A); r.clear(true, true, true); if (many) { bg.uFar.value = 0; bg.uSpot.value.w = 0; bg.uBroad.value = 1; this.lay(false); put(this.bg.s, quadCam, A); } // bare paper first
     for (const v of views) {
-      v.wear(); onto(A, v.box); bg.uEye.value.copy(v.cam.position); bg.uInv.value.multiplyMatrices(v.cam.matrixWorld, v.cam.projectionMatrixInverse); bg.uFar.value = v.far; bg.uWash.value = v.wash; v.spot ? bg.uSpot.value.set(...v.spot) : bg.uSpot.value.set(0, 0, 1, 0); bg.uBroad.value = v.broad ?? 1; this.lay(v.broad < 0);
+      v.wear(); onto(A, v.box); bg.uEye.value.copy(v.cam.position).multiplyScalar(v.deep || 1); bg.uInv.value.multiplyMatrices(v.cam.matrixWorld, v.cam.projectionMatrixInverse); bg.uFar.value = v.far; bg.uWash.value = v.wash; v.spot ? bg.uSpot.value.set(...v.spot) : bg.uSpot.value.set(0, 0, 1, 0); bg.uBroad.value = v.broad ?? 1; this.lay(v.broad < 0);
       put(this.bg.s, quadCam, A); put(v.scene, v.cam, A, !many);
     }
     if (many) { onto(A); put(this.none, quadCam, A, true); }

@@ -8,17 +8,22 @@ A calm little game about looking after a horse, inside a living watercolor paint
 
 Pick a horse: Clover, a golden pony in the meadow, Misty, a gray Arabian in the mountains, or Biscuit, a gentle giant by the sea. Wash it with soap, rinse it, brush it, comb its mane and dry it, or go in any order, for as long as you like. It's clean when you think it's clean.
 
-Then tie bows, ribbons, bells and flowers into its mane, and choose a blanket and a saddle. When you're both ready, go for a ride. The horse knows the way around the water. There is no score and no timer. Sound on is nicer.
+Give it an apple, a carrot, some hay, oats or a slice of melon. Each horse has a favorite.
+
+Then tie bows, ribbons, bells and flowers into its mane, and choose a blanket and a saddle. When you're both ready, go for a ride around the water. A girl sits in the saddle, and you guide the horse along the path. There is no score and no timer. Sound on is nicer.
 
 ## Controls
 
 | | Mouse or touch | Keyboard |
 |---|---|---|
 | Wash, rinse, brush, comb or dry | Rub the horse | Hold Space |
+| Feed it | Click the horse, or bring the food to its mouth | Enter |
 | Tie on a decoration | Click the mane or tail | Enter |
 | Take one off | Click it again | |
 | Walk around the horse | Drag beside it | Arrow keys |
-| Look around on a ride | Drag | Arrow keys |
+| Walk on, or step back, on a ride | Hold the arrow buttons | Up and Down, or W and S |
+| Drift to the side of the path | | Left and Right, or A and D |
+| Look around on a ride | Drag | |
 | Back | Arrow in the corner | Escape |
 | Mute | Speaker in the corner | M |
 

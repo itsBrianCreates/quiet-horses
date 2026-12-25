@@ -106,6 +106,9 @@ export class Sound {
     const loud = { soap: .30, brush: .17, water: .26, comb: .085, towel: .30 }; for (const k in this.hands) { const h = this.hands[k], on = k === tool ? v : 0; h.g.gain.setTargetAtTime(on * loud[k], t, on ? .05 : .09); if (on) h.b.frequency.setTargetAtTime(h.f * (.8 + .45 * v), t, .06); }
     if (tool === 'soap' && v > .2 && Math.random() < .10) this.bubble(t); if (tool === 'water' && v > .2 && Math.random() < .22) this.bubble(t); if (tool === 'comb' && v > .25 && Math.random() < .10) this.tone(t, 2300 + Math.random() * 900, 2100, .010, .03, .3);
   }
+  // a bite, and the slow chewing after it. hard: an apple more than a wisp of hay
+  crunch(hard = 1) { if (!this.ready) return; const t = this.ac.currentTime + .005; for (let i = 0; i < 8; i++) this.burst(t + i * .013 + Math.random() * .009, 1000 + Math.random() * 2700, 1.3, .24 * hard * (1 - i / 10), .026, 'bandpass', .14, .001); this.tone(t, 210, 95, .10 * hard, .06, .12); }
+  munch(v = 1) { if (!this.ready) return; const t = this.ac.currentTime + .01; this.burst(t, 560 + Math.random() * 260, .9, .10 * v, .075, 'bandpass', .12, .014); this.burst(t + .03, 1900 + Math.random() * 900, 1.1, .035 * v, .05, 'bandpass', .12, .008); }
   // a soft, low whicker, the way a horse says it is glad to see you
   nicker(low = 1, v = 1) {
     if (!this.ready) return; const ac = this.ac, t = ac.currentTime + .02, L = .85 + .25 * Math.random(), o = ac.createOscillator(), am = ac.createOscillator(), ag = ac.createGain(), g = ac.createGain(), out = ac.createGain(); o.type = 'sawtooth'; const f = 205 * low; o.frequency.setValueAtTime(f * .92, t); o.frequency.linearRampToValueAtTime(f * 1.22, t + L * .22); o.frequency.linearRampToValueAtTime(f * .72, t + L);

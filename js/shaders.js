@@ -21,6 +21,8 @@ export const U = {
   uAir: { value: 0 },         // how much mist hangs between the horse and what stands behind it
   uHoof: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -99, 0, 0)) }, // where its hooves are, and how firmly they stand
   uMid: { value: new THREE.Vector2(0, 0) }, // the middle of what is painted
+  uHaze: v3(0, 0, 1),         // where the mist begins, and over how long a way it thickens
+  uEdge: { value: 1e3 },      // how far the land itself reaches from the middle of the map: a ragged edge there, too
   // the mood of the place (see PLACES in places.js)
   uPapA: v3(.806, .776, .694), uPapB: v3(.978, .946, .876),
   uLitM: v3(1.24, 1.13, .92), uLitA: v3(.045, .032, 0), uDkA: v3(.30, .31, .43), uDkB: v3(.47, .53, .68),
@@ -30,7 +32,7 @@ export const U = {
 export const COMMON = /* glsl */`
 precision highp float; precision highp int;
 uniform float uTime, uWind, uReveal, uRagged, uGlow;
-uniform float uAir, uBroad; uniform vec4 uClear; uniform vec2 uRes, uMid; uniform vec3 uSun, uPapA, uPapB, uLitM, uLitA, uDkA, uDkB, uWatA, uWatB, uWatL;
+uniform float uAir, uBroad, uEdge; uniform vec3 uHaze; uniform vec4 uClear; uniform vec2 uRes, uMid; uniform vec3 uSun, uPapA, uPapB, uLitM, uLitA, uDkA, uDkB, uWatA, uWatB, uWatL;
 uniform highp sampler2D uShadow; uniform sampler2D uNoise, uBrush; uniform mat4 uShadowMat;
 
 vec3 paperCol(vec2 uv){
@@ -47,7 +49,7 @@ float shadowAt(vec3 wp, float r){
   if(s.x<0.||s.x>1.||s.y<0.||s.y>1.||s.z>1.) return 1.;
   float k=0.;
   for(int i=0;i<6;i++) k += step(s.z-.0022, texture2D(uShadow, s.xy+PD[i]*r).r);
-  return k/6.;
+  vec2 e=abs(c.xy); return mix(k/6.,1.,smoothstep(.86,1.,max(e.x,e.y)));
 #endif
 }
 // warm light, blue-violet shade: the whole palette hangs on this one move
@@ -63,19 +65,19 @@ vec3 paint(vec3 alb, vec3 N, float sh){
 }
 // mist hangs behind the horse, so that the stones stand out from what lies beyond them
 vec3 air(vec3 c, vec3 w){
-  vec2 v=normalize(uMid-cameraPosition.xz); float k=uAir*smoothstep(.75,3.6,dot(w.xz-uMid,v));
+  vec2 v=normalize(uHaze.xy-cameraPosition.xz); float k=uAir*smoothstep(.75,3.6,dot(w.xz-uHaze.xy,v)/uHaze.z);
   return mix(c, mix(uPapA,uPapB,.66)*vec3(.955,.965,.985), k);
 }
 float clearAt(vec3 p){ if(uClear.w<=0.) return 0.; vec3 d=uClear.xyz-cameraPosition, e=p-cameraPosition; float k=dot(e,d)/dot(d,d); return uClear.w*smoothstep(.975,.90,k)*smoothstep(2.9,1.7,length(e-d*k)/uBroad); } // is this between the eye and the horse?
-vec3 out_(vec3 p, float k){ p.xz=uMid+(p.xz-uMid)*k; return p; } // things that stand up are painted a little later than the ground under them
+vec3 out_(vec3 p, float k){ vec2 d=p.xz-uMid; float l=length(d); p.xz=uMid+d*(l+min(l*(k-1.),1.5))/max(l,.01); return p; } // things that stand up are painted a little later than the ground under them
 // paint lies on the paper in ragged strokes that run around the horse
 float maskAt(vec3 p){
-  p.xz -= uMid; float r = length(p.xz);
+  float far = length(p.xz)-(uEdge<99.?1.:0.); p.xz -= uMid; float r = length(p.xz);
   float a = atan(p.z,p.x);
   float n = texture2D(uNoise, (p.xz+uMid)*.043+.13).r; // (the ragged edge belongs to the paper: when the middle moves, it stays)
   float s = texture2D(uNoise, vec2(a*.955, r*.11)).b;
-  float e = uReveal + uRagged*(n-.5)*4.2*smoothstep(0.,3.,uReveal);
-  return smoothstep(0.,.42, e - r + mix(.62,1.,uRagged)*(s-.5)*2.6);
+  float e = uRagged*(n-.5)*4.2, f = uEdge + e - far; e = uReveal + e*smoothstep(0.,3.,uReveal);
+  return smoothstep(0.,.42, min(e - r, f) + mix(.62,1.,uRagged)*(s-.5)*2.6);
 }
 `;
 
