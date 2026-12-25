@@ -1,4 +1,4 @@
-// The game: choose a horse, wash it, brush it, rinse it, comb it and dry it, tie something pretty into its mane, and saddle it up.
+// The game: choose a horse, wash it, rinse it, brush it, comb it and dry it, tie something pretty into its mane, and saddle it up.
 import * as THREE from 'three';
 import { V, clamp, lerp, smooth, hex, makeNoiseTexture, makeBrushTexture } from './util.js';
 import { U, C } from './shaders.js';
@@ -229,7 +229,7 @@ function flyStep(t, dt) {
 }
 // how each part of the work is going; there is no need to do any of it
 function wanted() {
-  const q = game.sum, d = stage.did; if (!d.soap || d.soap < 5 && q.soap < .32) return 'soap'; if (!d.brush || d.brush < 4 && q.sleek < .4) return 'brush'; if (q.soap > .07) return 'water'; if (q.mud > .16) return q.soap > .02 ? 'water' : 'soap'; if (q.hair < .5) return 'comb'; if (q.wet > .22) return 'towel'; if (!d.water && d.soap) return 'water';
+  const q = game.sum, d = stage.did; if (!d.soap || !d.water && d.soap < 5 && q.soap < .32) return 'soap'; if (!d.water || q.soap > .07) return 'water'; if (!d.brush || d.brush < 4 && q.sleek < .4) return 'brush'; if (q.mud > .16) return 'soap'; if (q.hair < .5) return 'comb'; if (q.wet > (d.towel ? .22 : .06)) return 'towel';
   if (!horse.charms.list.length) return 'decorate'; if (!stage.pad) return 'pad'; if (!stage.saddle) return 'saddle'; return 'done';
 }
 const buttonOf = k => k === 'done' ? $('done') : tray.querySelector(`[data-k="${TOOLS.some(t => t.id === k) && stage.pick.tab === 'wash' ? 'p-' + k : 't-' + (TOOLS.some(t => t.id === k) ? 'wash' : k)}"]`);

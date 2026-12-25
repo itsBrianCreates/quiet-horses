@@ -6,7 +6,7 @@ A calm little game about looking after a horse, inside a living watercolor paint
 
 ![Three small watercolor islands, each with a saddled horse with a decorated mane, under the title](preview.jpg)
 
-Pick a horse: Clover, a golden pony in the meadow, Misty, a gray Arabian in the mountains, or Biscuit, a gentle giant by the sea. Wash it with soap, brush it, rinse it, comb its mane and dry it, in any order and for as long as you like. It's clean when you think it's clean.
+Pick a horse: Clover, a golden pony in the meadow, Misty, a gray Arabian in the mountains, or Biscuit, a gentle giant by the sea. Wash it with soap, rinse it, brush it, comb its mane and dry it, or go in any order, for as long as you like. It's clean when you think it's clean.
 
 Then tie bows, ribbons, bells and flowers into its mane, and choose a blanket and a saddle. When you're both ready, go for a ride. The horse knows the way around the water. There is no score and no timer. Sound on is nicer.
 
@@ -14,7 +14,7 @@ Then tie bows, ribbons, bells and flowers into its mane, and choose a blanket an
 
 | | Mouse or touch | Keyboard |
 |---|---|---|
-| Wash, brush, rinse, comb or dry | Rub the horse | Hold Space |
+| Wash, rinse, brush, comb or dry | Rub the horse | Hold Space |
 | Tie on a decoration | Click the mane or tail | Enter |
 | Take one off | Click it again | |
 | Walk around the horse | Drag beside it | Arrow keys |

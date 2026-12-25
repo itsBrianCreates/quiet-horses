@@ -91,7 +91,8 @@ export class Charms {
 }
 
 // ---------------------------------------------------------------- the tools. Each lies on the coat at the origin, y away from it, x the way it is moved
-export const TOOLS = [{ id: 'soap', name: 'Soap' }, { id: 'brush', name: 'Brush' }, { id: 'water', name: 'Water' }, { id: 'comb', name: 'Comb' }, { id: 'towel', name: 'Towel' }];
+// in the order that they are best used, which is also the order in the tray and the one the dragonfly suggests (wanted, in main.js)
+export const TOOLS = [{ id: 'soap', name: 'Soap' }, { id: 'water', name: 'Water' }, { id: 'brush', name: 'Brush' }, { id: 'comb', name: 'Comb' }, { id: 'towel', name: 'Towel' }];
 const tube = (pts, r, o = {}) => taper(pts, r, { rings: 24, seg: 10, ...o }), sph = (a = 22, b = 16) => new THREE.SphereGeometry(1, a, b);
 // a soft-cornered block
 const block = (x, y, z, k = 5) => { const g = new THREE.SphereGeometry(1, 34, 24), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = [p.getX(i), p.getY(i), p.getZ(i)], l = Math.pow(a.reduce((s, v) => s + Math.abs(v) ** k, 0), 1 / k); p.setXYZ(i, a[0] / l * x, a[1] / l * y, a[2] / l * z); } g.computeVertexNormals(); return g; };
